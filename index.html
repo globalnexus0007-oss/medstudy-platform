@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MedStudy Platform</title>
+  <style>
+    :root {
+      --bg-light: #f4f6fa;
+      --text-light: #222;
+      --bg-dark: #121212;
+      --text-dark: #f5f5f5;
+      --accent: #4cafef;
+    }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg-light);
+      color: var(--text-light);
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark {
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+    header {
+      padding: 1rem;
+      background: var(--accent);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    button {
+      background: var(--accent);
+      border: none;
+      padding: 0.5rem 1rem;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.8; }
+    .container { padding: 1rem; }
+    .section {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.05);
+    }
+    body.dark .section { background: rgba(255,255,255,0.1); }
+    textarea, input {
+      width: 100%;
+      padding: 0.5rem;
+      margin: 0.5rem 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    ul { padding-left: 1.2rem; }
+    .goal-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0.3rem 0;
+    }
+    audio { width: 100%; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>MedStudy Platform</h2>
+    <button id="toggleMode">🌙 Dark Mode</button>
+  </header>
+
+  <div class="container">
+
+    <!-- Login -->
+    <div class="section" id="loginSection">
+      <h3>Login</h3>
+      <input type="text" id="username" placeholder="Enter your name"/>
+      <button onclick="login()">Login</button>
+    </div>
+
+    <!-- Welcome -->
+    <div class="section" id="welcomeSection" style="display:none;">
+      <h3>Welcome, <span id="userDisplay"></span> 👋</h3>
+    </div>
+
+    <!-- Study Goals -->
+    <div class="section" id="goalsSection" style="display:none;">
+      <h3>🎯 Study Goals</h3>
+      <input type="text" id="goalInput" placeholder="Enter a new goal"/>
+      <button onclick="addGoal()">Add Goal</button>
+      <ul id="goalList"></ul>
+    </div>
+
+    <!-- Reminder Notepad -->
+    <div class="section" id="notesSection" style="display:none;">
+      <h3>📝 Reminder Notepad</h3>
+      <textarea id="notes" rows="5" placeholder="Write your notes..."></textarea>
+      <button onclick="saveNotes()">Save Notes</button>
+    </div>
+
+    <!-- Restroom / Music -->
+    <div class="section" id="musicSection" style="display:none;">
+      <h3>🎵 Restroom (Shared Music)</h3>
+      <p>Add your favorite study track:</p>
+      <input type="text" id="musicUrl" placeholder="Enter audio URL (mp3)"/>
+      <button onclick="loadMusic()">Play Music</button>
+      <audio id="audioPlayer" controls></audio>
+    </div>
+
+  </div>
+
+  <script>
+    // Dark Mode
+    const toggleBtn = document.getElementById("toggleMode");
+    toggleBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      toggleBtn.textContent = 
+        document.body.classList.contains("dark") ? "☀️ Light Mode" : "🌙 Dark Mode";
+    });
+
+    // Login
+    function login(){
+      const username = document.getElementById("username").value.trim();
+      if(username){
+        document.getElementById("userDisplay").textContent = username;
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("welcomeSection").style.display = "block";
+        document.getElementById("goalsSection").style.display = "block";
+        document.getElementById("notesSection").style.display = "block";
+        document.getElementById("musicSection").style.display = "block";
+      } else {
+        alert("Please enter your name!");
+      }
+    }
+
+    // Study Goals
+    function addGoal(){
+      const goal = document.getElementById("goalInput").value.trim();
+      if(goal){
+        const li = document.createElement("li");
+        li.className = "goal-item";
+        li.innerHTML = `${goal} <button onclick="this.parentElement.remove()">✔ Done</button>`;
+        document.getElementById("goalList").appendChild(li);
+        document.getElementById("goalInput").value = "";
+      }
+    }
+
+    // Notes
+    function saveNotes(){
+      const notes = document.getElementById("notes").value;
+      localStorage.setItem("userNotes", notes);
+      alert("Notes saved!");
+    }
+    window.onload = () => {
+      if(localStorage.getItem("userNotes")){
+        document.getElementById("notes").value = localStorage.getItem("userNotes");
+      }
+    }
+
+    // Music
+    function loadMusic(){
+      const url = document.getElementById("musicUrl").value.trim();
+      if(url){
+        const player = document.getElementById("audioPlayer");
+        player.src = url;
+        player.play();
+      }
+    }
+  </script>
+</body>
+</html>
