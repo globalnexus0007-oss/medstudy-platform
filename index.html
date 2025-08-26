@@ -1,173 +1,479 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>MedStudy Platform</title>
-  <style>
-    :root {
-      --bg-light: #f4f6fa;
-      --text-light: #222;
-      --bg-dark: #121212;
-      --text-dark: #f5f5f5;
-      --accent: #4cafef;
-    }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: var(--bg-light);
-      color: var(--text-light);
-      transition: background 0.3s, color 0.3s;
-    }
-    body.dark {
-      background: var(--bg-dark);
-      color: var(--text-dark);
-    }
-    header {
-      padding: 1rem;
-      background: var(--accent);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    button {
-      background: var(--accent);
-      border: none;
-      padding: 0.5rem 1rem;
-      color: white;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    button:hover { opacity: 0.8; }
-    .container { padding: 1rem; }
-    .section {
-      margin: 1rem 0;
-      padding: 1rem;
-      border-radius: 8px;
-      background: rgba(0,0,0,0.05);
-    }
-    body.dark .section { background: rgba(255,255,255,0.1); }
-    textarea, input {
-      width: 100%;
-      padding: 0.5rem;
-      margin: 0.5rem 0;
-      border-radius: 5px;
-      border: 1px solid #ccc;
-    }
-    ul { padding-left: 1.2rem; }
-    .goal-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 0.3rem 0;
-    }
-    audio { width: 100%; margin-top: 0.5rem; }
-  </style>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MediStudy Hub</title>
+<style>
+  :root{
+    --bg:#0b1220;--card:#0f172a;--muted:#1e293b;--text:#e5f0ff;--accent:#22d3ee;--accent2:#34d399;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  a{color:inherit}
+  header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,rgba(11,18,32,.95),rgba(11,18,32,.75));backdrop-filter:blur(8px)}
+  .bar{max-width:1200px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px}
+  .brand{display:flex;gap:10px;align-items:center}
+  .logo{width:36px;height:36px;border-radius:10px;background:conic-gradient(from 210deg at 50% 50%,#22d3ee,#34d399,#22d3ee);box-shadow:0 0 18px rgba(34,211,238,.45)}
+  .title{font-weight:800;letter-spacing:.3px}
+  .controls{display:flex;gap:8px;align-items:center}
+  button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--muted);color:var(--text);cursor:pointer;font-weight:600}
+  .btn-accent{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#04121a}
+  .grid{max-width:1200px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{grid-column:span 12;background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px 14px 10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .card h3{margin:0 0 8px 0;font-size:18px}
+  .muted{opacity:.8;font-size:13px}
+  input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:#0c1629;color:var(--text)}
+  textarea{min-height:120px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{padding:6px 10px;border-radius:999px;background:#0c1629;border:1px solid rgba(255,255,255,.08);font-size:12px}
+  .list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .list-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid rgba(255,255,255,.06);border-radius:12px;background:#0c1629}
+  .roomline{display:flex;gap:8px}
+  .small{font-size:12px;opacity:.7}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:900px){.two{grid-template-columns:1fr}}
+  .inline{display:inline-flex;gap:8px;align-items:center}
+  .chip{padding:6px 10px;border-radius:999px;background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.35);color:#9ff3cf;font-size:12px}
+  .warn{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.35);color:#fecaca}
+  .success{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.35);color:#bbf7d0}
+  .audio{width:100%}
+  .chat{height:260px;overflow:auto;background:#0c1629;border-radius:12px;border:1px solid rgba(255,255,255,.06);padding:10px}
+  .chat .m{margin:6px 0}
+  .right{justify-content:flex-end;text-align:right}
+  .fade{opacity:.6}
+  footer{max-width:1200px;margin:40px auto 60px;padding:0 16px;color:#9fb3cc}
+</style>
 </head>
 <body>
-  <header>
-    <h2>MedStudy Platform</h2>
-    <button id="toggleMode">🌙 Dark Mode</button>
-  </header>
-
-  <div class="container">
-
-    <!-- Login -->
-    <div class="section" id="loginSection">
-      <h3>Login</h3>
-      <input type="text" id="username" placeholder="Enter your name"/>
-      <button onclick="login()">Login</button>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <div class="title">MediStudy Hub</div>
+        <div class="small fade">Focus rooms for MBBS & Nursing students</div>
+      </div>
     </div>
-
-    <!-- Welcome -->
-    <div class="section" id="welcomeSection" style="display:none;">
-      <h3>Welcome, <span id="userDisplay"></span> 👋</h3>
+    <div class="controls">
+      <button id="modeBtn" title="Toggle dark/light">🌙</button>
+      <button id="loginBtn" class="btn-accent">Login</button>
+      <div id="userBadge" class="pill" style="display:none"></div>
     </div>
+  </div>
+</header>
 
-    <!-- Study Goals -->
-    <div class="section" id="goalsSection" style="display:none;">
-      <h3>🎯 Study Goals</h3>
-      <input type="text" id="goalInput" placeholder="Enter a new goal"/>
-      <button onclick="addGoal()">Add Goal</button>
-      <ul id="goalList"></ul>
+<section class="grid">
+  <!-- Rooms -->
+  <div class="card" id="roomsCard">
+    <h3>Study Rooms</h3>
+    <div class="muted">Create a room or join an existing one. Chat + shared music sync per room.</div>
+    <div class="row" style="margin-top:10px">
+      <input id="roomName" placeholder="Room name (e.g., Pharmacology-Unit2)"/>
+      <button id="createRoom" class="btn-accent">Create Room</button>
     </div>
-
-    <!-- Reminder Notepad -->
-    <div class="section" id="notesSection" style="display:none;">
-      <h3>📝 Reminder Notepad</h3>
-      <textarea id="notes" rows="5" placeholder="Write your notes..."></textarea>
-      <button onclick="saveNotes()">Save Notes</button>
+    <div class="row" style="margin-top:8px">
+      <input id="joinId" placeholder="Enter Room ID to join"/>
+      <button id="joinRoom">Join</button>
+      <span class="pill mono" id="currentRoom" style="display:none"></span>
     </div>
-
-    <!-- Restroom / Music -->
-    <div class="section" id="musicSection" style="display:none;">
-      <h3>🎵 Restroom (Shared Music)</h3>
-      <p>Add your favorite study track:</p>
-      <input type="text" id="musicUrl" placeholder="Enter audio URL (mp3)"/>
-      <button onclick="loadMusic()">Play Music</button>
-      <audio id="audioPlayer" controls></audio>
-    </div>
-
+    <div id="roomsList" class="list"></div>
   </div>
 
-  <script>
-    // Dark Mode
-    const toggleBtn = document.getElementById("toggleMode");
-    toggleBtn.addEventListener("click", () => {
-      document.body.classList.toggle("dark");
-      toggleBtn.textContent = 
-        document.body.classList.contains("dark") ? "☀️ Light Mode" : "🌙 Dark Mode";
+  <!-- Chat -->
+  <div class="card" id="chatCard">
+    <h3>Room Chat</h3>
+    <div class="chat" id="chatBox"></div>
+    <div class="row" style="margin-top:8px">
+      <input id="chatInput" placeholder="Type a message…"/>
+      <button id="sendMsg">Send</button>
+    </div>
+    <div class="small fade" id="chatHint">Join a room to start chatting.</div>
+  </div>
+
+  <!-- Music Sync -->
+  <div class="card" id="musicCard">
+    <h3>Restroom — Shared Music</h3>
+    <div class="muted">Paste an MP3 URL (or stream URL). Play/Pause and position are synced for everyone in the room.</div>
+    <div class="two" style="margin-top:8px">
+      <div>
+        <input id="musicUrl" placeholder="https://example.com/lofi.mp3"/>
+        <div class="row" style="margin-top:8px">
+          <button id="loadMusic" class="btn-accent">Load</button>
+          <button id="playPause">Play/Pause</button>
+          <button id="stopMusic" class="warn">Stop</button>
+        </div>
+      </div>
+      <div>
+        <audio id="player" class="audio" controls></audio>
+        <div class="small fade" id="musicState"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pomodoro -->
+  <div class="card" id="pomoCard">
+    <h3>Pomodoro Timer</h3>
+    <div class="row">
+      <select id="pomoPreset">
+        <option value="25/5">25/5 (Classic)</option>
+        <option value="50/10">50/10 (Deep)</option>
+        <option value="15/3">15/3 (Quick)</option>
+      </select>
+      <button id="pomoStart" class="btn-accent">Start</button>
+      <button id="pomoReset">Reset</button>
+      <span class="pill" id="pomoPhase">Idle</span>
+    </div>
+    <div class="title" style="font-size:42px;margin-top:8px" id="pomoClock">25:00</div>
+    <div class="small fade">Timer runs locally for you (not synced). Auto-switches focus/break.</div>
+  </div>
+
+  <!-- Notes / Reminders -->
+  <div class="card" id="notesCard">
+    <h3>Reminder Notepad</h3>
+    <textarea id="notes" placeholder="Write your reminders or key points…"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="saveNotes" class="btn-accent">Save Notes</button>
+      <span id="saveStatus" class="pill success" style="display:none">Saved</span>
+    </div>
+  </div>
+
+  <!-- Study Goals -->
+  <div class="card" id="goalsCard">
+    <h3>Study Goals</h3>
+    <div class="row">
+      <input id="goalInput" placeholder="e.g., Finish 30 MCQs in Pathology"/>
+      <button id="addGoal" class="btn-accent">Add Goal</button>
+    </div>
+    <div id="goalList" class="list"></div>
+  </div>
+</section>
+
+<footer>
+  Built for MBBS & Nursing students • Dark mode ready • iPad friendly • v1.0
+</footer>
+
+<!-- Firebase SDKs -->
+<script type="module">
+  // Firebase v9 modular CDN
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+  import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, doc, setDoc, getDoc, updateDoc, deleteDoc, where, getDocs } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+  import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+  // ===== 1) INIT FIREBASE =====
+  // TODO: paste your firebaseConfig here
+  const firebaseConfig = {
+    apiKey: "PASTE_API_KEY",
+    authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+    projectId: "PASTE_PROJECT_ID",
+    storageBucket: "PASTE_PROJECT_ID.appspot.com",
+    messagingSenderId: "PASTE_SENDER_ID",
+    appId: "PASTE_APP_ID",
+    databaseURL: "https://PASTE_PROJECT_ID-default-rtdb.firebaseio.com"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const rtdb = getDatabase(app);
+
+  // ===== 2) UI HELPERS =====
+  const $ = (id)=>document.getElementById(id);
+  const toast = (el)=>{ el.style.display='inline-flex'; setTimeout(()=>el.style.display='none',1200); }
+
+  // Dark mode
+  const modeBtn = $("modeBtn");
+  const savedMode = localStorage.getItem("ms_mode");
+  if(savedMode==="dark") document.body.classList.add("dark");
+  modeBtn.addEventListener("click", ()=>{
+    document.body.classList.toggle("dark");
+    localStorage.setItem("ms_mode", document.body.classList.contains("dark")?"dark":"light");
+  });
+
+  // ===== 3) AUTH =====
+  const loginBtn = $("loginBtn");
+  const userBadge = $("userBadge");
+  let currentUser = null;
+
+  loginBtn.addEventListener("click", async ()=>{
+    await signInAnonymously(auth);
+  });
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(user){
+      currentUser = user;
+      // Give a simple display name
+      if(!user.displayName){
+        const nick = "Student-"+user.uid.slice(0,5);
+        try{ await updateProfile(user, { displayName: nick }); }catch(e){}
+      }
+      loginBtn.style.display = "none";
+      userBadge.style.display = "inline-flex";
+      userBadge.textContent = currentUser.displayName || ("Student-"+currentUser.uid.slice(0,5));
+      // load notes & goals
+      loadNotes();
+      loadGoals();
+      // list rooms
+      listRooms();
+      // auto-join saved room if any
+      const lastRoom = localStorage.getItem("ms_roomId");
+      if(lastRoom) joinRoomById(lastRoom);
+    }else{
+      currentUser = null;
+      loginBtn.style.display = "inline-flex";
+      userBadge.style.display = "none";
+    }
+  });
+
+  // ===== 4) ROOMS =====
+  const roomsList = $("roomsList");
+  async function listRooms(){
+    roomsList.innerHTML = "";
+    const q = query(collection(db,"rooms"), orderBy("createdAt","desc"));
+    onSnapshot(q, snap=>{
+      roomsList.innerHTML = "";
+      snap.forEach(docu=>{
+        const r = docu.data();
+        const div = document.createElement("div");
+        div.className="list-item";
+        div.innerHTML = `
+          <div>
+            <div><b>${r.name || "Untitled Room"}</b></div>
+            <div class="small mono fade">ID: ${docu.id}</div>
+          </div>
+          <div class="roomline">
+            <button data-id="${docu.id}" class="join btn">Join</button>
+          </div>
+        `;
+        roomsList.appendChild(div);
+      });
+      roomsList.querySelectorAll(".join").forEach(b=>b.onclick = ()=>joinRoomById(b.dataset.id));
     });
+  }
 
-    // Login
-    function login(){
-      const username = document.getElementById("username").value.trim();
-      if(username){
-        document.getElementById("userDisplay").textContent = username;
-        document.getElementById("loginSection").style.display = "none";
-        document.getElementById("welcomeSection").style.display = "block";
-        document.getElementById("goalsSection").style.display = "block";
-        document.getElementById("notesSection").style.display = "block";
-        document.getElementById("musicSection").style.display = "block";
-      } else {
-        alert("Please enter your name!");
-      }
-    }
+  const createRoomBtn = $("createRoom");
+  createRoomBtn.addEventListener("click", async ()=>{
+    const name = $("roomName").value.trim() || "Room-"+Math.random().toString(36).slice(2,7);
+    const docRef = await addDoc(collection(db,"rooms"), { name, createdAt: serverTimestamp() });
+    joinRoomById(docRef.id);
+    $("roomName").value="";
+  });
 
-    // Study Goals
-    function addGoal(){
-      const goal = document.getElementById("goalInput").value.trim();
-      if(goal){
-        const li = document.createElement("li");
-        li.className = "goal-item";
-        li.innerHTML = `${goal} <button onclick="this.parentElement.remove()">✔ Done</button>`;
-        document.getElementById("goalList").appendChild(li);
-        document.getElementById("goalInput").value = "";
-      }
-    }
+  $("joinRoom").addEventListener("click", ()=> joinRoomById($("joinId").value.trim()) );
 
-    // Notes
-    function saveNotes(){
-      const notes = document.getElementById("notes").value;
-      localStorage.setItem("userNotes", notes);
-      alert("Notes saved!");
-    }
-    window.onload = () => {
-      if(localStorage.getItem("userNotes")){
-        document.getElementById("notes").value = localStorage.getItem("userNotes");
-      }
-    }
+  let currentRoomId = null;
+  const currentRoomBadge = $("currentRoom");
 
-    // Music
-    function loadMusic(){
-      const url = document.getElementById("musicUrl").value.trim();
-      if(url){
-        const player = document.getElementById("audioPlayer");
-        player.src = url;
-        player.play();
+  async function joinRoomById(id){
+    if(!id) return alert("Enter a Room ID");
+    const d = await getDoc(doc(db,"rooms",id));
+    if(!d.exists()) return alert("Room not found");
+    currentRoomId = id;
+    localStorage.setItem("ms_roomId",id);
+    currentRoomBadge.style.display="inline-flex";
+    currentRoomBadge.textContent = "Room: "+id;
+    initChatListener(id);
+    initMusicSync(id);
+    $("chatHint").textContent = "You are in room "+id;
+  }
+
+  // ===== 5) CHAT =====
+  const chatBox = $("chatBox");
+  const chatInput = $("chatInput");
+  $("sendMsg").addEventListener("click", sendChat);
+  chatInput.addEventListener("keydown",(e)=>{ if(e.key==="Enter") sendChat(); });
+
+  function renderMsg(m, mine){
+    const d = document.createElement("div");
+    d.className = "m "+(mine?"right":"");
+    const ts = m.createdAt?.toDate?.() ? m.createdAt.toDate().toLocaleTimeString() : "";
+    d.innerHTML = `
+      <div class="pill ${mine?'success':''}">
+        <b>${m.userName||'Anon'}</b> <span class="small fade">${ts}</span>
+      </div>
+      <div>${(m.text||"").replace(/</g,"&lt;")}</div>
+    `;
+    chatBox.appendChild(d);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  let chatUnsub = null;
+  function initChatListener(roomId){
+    if(chatUnsub) chatUnsub();
+    const qy = query(collection(db,"rooms",roomId,"messages"), orderBy("createdAt","asc"));
+    chatBox.innerHTML = "";
+    chatUnsub = onSnapshot(qy, snap=>{
+      chatBox.innerHTML = "";
+      snap.forEach(docu=>{
+        const m = docu.data();
+        renderMsg(m, m.uid===currentUser?.uid);
+      });
+    });
+  }
+
+  async function sendChat(){
+    const text = chatInput.value.trim();
+    if(!text || !currentRoomId || !currentUser) return;
+    await addDoc(collection(db,"rooms",currentRoomId,"messages"), {
+      text, uid: currentUser.uid, userName: currentUser.displayName || "Student",
+      createdAt: serverTimestamp()
+    });
+    chatInput.value="";
+  }
+
+  // ===== 6) SHARED MUSIC (Realtime DB) =====
+  const player = $("player");
+  const musicStateEl = $("musicState");
+  let musicRef = null;
+  let ignoreRemote = false; // prevent feedback loop on local updates
+
+  function initMusicSync(roomId){
+    if(musicRef) {} // old listeners will be GC’d when ref changes
+    musicRef = ref(rtdb, `rooms/${roomId}/music`);
+    onValue(musicRef, snap=>{
+      const v = snap.val();
+      if(!v) return;
+      // Update UI
+      $("musicUrl").value = v.url || "";
+      musicStateEl.textContent = `State: ${v.isPlaying?'▶ playing':'⏸ paused'} @ ${Math.round(v.position||0)}s`;
+      if(ignoreRemote) return;
+      // Apply remote state
+      if(v.url && player.src !== v.url){ player.src = v.url; }
+      const now = Date.now();
+      const drift = ((now - (v.updatedAt||now))/1000);
+      const targetPos = Math.max(0,(v.position||0) + (v.isPlaying?drift:0));
+      const needSeek = Math.abs((player.currentTime||0) - targetPos) > 1.0;
+      if(needSeek) player.currentTime = targetPos;
+      if(v.isPlaying){
+        player.play().catch(()=>{});
+      }else{
+        player.pause();
       }
+    });
+  }
+
+  $("loadMusic").addEventListener("click", async ()=>{
+    if(!currentRoomId) return alert("Join a room first");
+    const url = $("musicUrl").value.trim();
+    if(!url) return alert("Enter an audio URL");
+    ignoreRemote = true;
+    await set(ref(rtdb, `rooms/${currentRoomId}/music`), {
+      url, isPlaying:false, position:0, updatedAt: Date.now()
+    });
+    ignoreRemote = false;
+  });
+
+  $("playPause").addEventListener("click", async ()=>{
+    if(!currentRoomId) return alert("Join a room first");
+    if(!player.src) return alert("Load a track first");
+    const isPlaying = !player.paused;
+    if(isPlaying){ // pause → write state
+      ignoreRemote = true;
+      await update(ref(rtdb, `rooms/${currentRoomId}/music`), {
+        isPlaying:false,
+        position: player.currentTime||0,
+        updatedAt: Date.now()
+      });
+      player.pause();
+      ignoreRemote = false;
+    }else{ // play
+      ignoreRemote = true;
+      await update(ref(rtdb, `rooms/${currentRoomId}/music`), {
+        isPlaying:true,
+        position: player.currentTime||0,
+        updatedAt: Date.now()
+      });
+      player.play().catch(()=>{});
+      ignoreRemote = false;
     }
-  </script>
+  });
+
+  $("stopMusic").addEventListener("click", async ()=>{
+    if(!currentRoomId) return alert("Join a room first");
+    ignoreRemote = true;
+    await remove(ref(rtdb, `rooms/${currentRoomId}/music`));
+    player.pause(); player.removeAttribute("src"); player.load();
+    musicStateEl.textContent = "State: none";
+    ignoreRemote = false;
+  });
+
+  // ===== 7) POMODORO (local) =====
+  const clock = $("pomoClock");
+  const phaseBadge = $("pomoPhase");
+  let focusM=25, breakM=5, remain=focusM*60, phase="Focus", timer=null;
+
+  function format(t){ const m=Math.floor(t/60).toString().padStart(2,"0"), s=(t%60).toString().padStart(2,"0"); return `${m}:${s}`; }
+  function setPreset(val){
+    const [f,b]=val.split("/").map(Number);
+    focusM=f;breakM=b;phase="Focus";remain=focusM*60;clock.textContent=format(remain);phaseBadge.textContent="Focus";
+  }
+  setPreset($("pomoPreset").value);
+  $("pomoPreset").addEventListener("change",(e)=>setPreset(e.target.value));
+  $("pomoStart").addEventListener("click",()=>{
+    if(timer) return;
+    timer=setInterval(()=>{
+      remain--; clock.textContent=format(remain);
+      if(remain<=0){
+        if(phase==="Focus"){ phase="Break"; remain=breakM*60; phaseBadge.textContent="Break"; }
+        else { phase="Focus"; remain=focusM*60; phaseBadge.textContent="Focus"; }
+      }
+    },1000);
+  });
+  $("pomoReset").addEventListener("click",()=>{ clearInterval(timer); timer=null; setPreset($("pomoPreset").value); });
+
+  // ===== 8) NOTES (per user, Firestore doc) =====
+  const notesEl = $("notes");
+  async function loadNotes(){
+    if(!currentUser) return;
+    const d = await getDoc(doc(db,"users",currentUser.uid));
+    const n = d.exists()? d.data().notes || "" : "";
+    notesEl.value = n;
+  }
+  $("saveNotes").addEventListener("click", async ()=>{
+    if(!currentUser) return alert("Login first");
+    await setDoc(doc(db,"users",currentUser.uid), { notes: notesEl.value }, { merge:true });
+    toast($("saveStatus"));
+  });
+
+  // ===== 9) GOALS (subcollection users/{uid}/goals) =====
+  const goalInput = $("goalInput");
+  const goalList = $("goalList");
+
+  async function loadGoals(){
+    if(!currentUser) return;
+    const qy = query(collection(db,"users",currentUser.uid,"goals"), orderBy("createdAt","asc"));
+    onSnapshot(qy, snap=>{
+      goalList.innerHTML="";
+      snap.forEach(docu=>{
+        const g = docu.data();
+        const li = document.createElement("div");
+        li.className="list-item";
+        li.innerHTML = `
+          <div>
+            <div>${g.text}</div>
+            <div class="small fade">${g.done?'✅ Completed':'⏳ In progress'}</div>
+          </div>
+          <div class="row">
+            <button class="btn done">Done</button>
+            <button class="btn warn del">Delete</button>
+          </div>
+        `;
+        li.querySelector(".done").onclick = async ()=> updateDoc(doc(db,"users",currentUser.uid,"goals",docu.id),{done:true});
+        li.querySelector(".del").onclick = async ()=> deleteDoc(doc(db,"users",currentUser.uid,"goals",docu.id));
+        goalList.appendChild(li);
+      });
+    });
+  }
+
+  $("addGoal").addEventListener("click", async ()=>{
+    const t = goalInput.value.trim();
+    if(!t) return;
+    await addDoc(collection(db,"users",currentUser.uid,"goals"), { text:t, done:false, createdAt: serverTimestamp() });
+    goalInput.value="";
+  });
+
+</script>
 </body>
 </html>
